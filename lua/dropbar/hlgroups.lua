@@ -222,6 +222,9 @@ local hlgroups = {
 }
 -- stylua: ignore end
 
+local external_hlgroups = {}
+local external_hl_count = 0
+
 ---Set winbar highlight groups
 ---@return nil
 local function set_hlgroups()
@@ -284,6 +287,33 @@ local function dim_nc_wins()
   end
 end
 
+---Wrap an external highlight group so it can be dimmed through 'winhl'
+---@param hl_name string?
+---@return string?
+local function wrap_external(hl_name)
+  if not hl_name or hl_name == '' or hlgroups[hl_name .. 'NC'] then
+    return hl_name
+  end
+
+  if external_hlgroups[hl_name] then
+    return external_hlgroups[hl_name]
+  end
+
+  external_hl_count = external_hl_count + 1
+  local wrapped_hl = '_DropBarExternalIcon' .. external_hl_count
+  external_hlgroups[hl_name] = wrapped_hl
+  hlgroups[wrapped_hl] = { link = hl_name, default = true }
+  hlgroups[wrapped_hl .. 'NC'] = {
+    link = 'DropBarIconKindDefaultNC',
+    default = true,
+  }
+  vim.api.nvim_set_hl(0, wrapped_hl, hlgroups[wrapped_hl])
+  vim.api.nvim_set_hl(0, wrapped_hl .. 'NC', hlgroups[wrapped_hl .. 'NC'])
+  dim_nc_wins()
+
+  return wrapped_hl
+end
+
 ---Initialize highlight groups for dropbar
 local function init()
   local groupid = vim.api.nvim_create_augroup('dropbar.hl', {})
@@ -325,4 +355,4 @@ local function init()
   })
 end
 
-return { init = init }
+return { init = init, wrap_external = wrap_external }

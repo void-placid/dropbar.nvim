@@ -1,5 +1,6 @@
 local configs = require('dropbar.configs')
 local bar = require('dropbar.bar')
+local hlgroups = require('dropbar.hlgroups')
 local utils = require('dropbar.utils')
 
 ---Normalize executable path
@@ -471,6 +472,7 @@ local function convert(path, buf, win)
     icon, icon_hl = configs.eval(icon_opts.kinds.file_icon, path)
     name_hl = 'DropBarKindFile'
   end
+  icon_hl = hlgroups.wrap_external(icon_hl)
 
   return bar.dropbar_symbol_t:new(setmetatable({
     buf = buf,
